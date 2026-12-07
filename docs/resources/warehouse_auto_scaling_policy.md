@@ -22,6 +22,13 @@ A warehouse's size is its cngroup count multiplied by its compute nodes per cngr
 
 ~> On a `multi_az` warehouse, `Node` bounds used to count the warehouse's total compute nodes and had to be multiples of the AZ count. They now count compute nodes per cngroup, and CelerData has converted existing policies by dividing them by the AZ count. If such a warehouse takes its policy from Terraform, divide `min_size`, `max_size` and every `step_size` by `len(specified_azs)` in your configuration. Otherwise the next `terraform plan` shows a change to `auto_scaling_policy`, and applying it sets the old totals as per-cngroup bounds, multiplying the warehouse's range by the AZ count.
 
+## Condition Duration
+
+`duration_seconds` is how long a condition must hold before the policy acts.
+
+- `AVERAGE_CPU_UTILIZATION` and `WAREHOUSE_RESOURCE_UTILIZATION`: must be at least `120` (2 minutes).
+- `QUERY_QUEUE_LENGTH` and `EARLIEST_QUERY_PENDING_TIME`: keep no window. Omit `duration_seconds` or set it to `0`.
+
 ## Example Usage
 ### CPU-based Auto Scaling Policy
 #### Supported Metrics
